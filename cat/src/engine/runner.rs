@@ -66,6 +66,22 @@ fn process_input<W: Write>(
             continue; // skip writing the actual tab character
         }
 
+        if state.config.show_nonprinting
+            && (byte < 0x20 || byte == 0x7F)
+            && byte != b'\n'
+            && byte != b'\t'
+        {
+            // For non-printing characters, we can represent them in a visible format.
+            // For simplicity, we'll use the caret notation for control characters.
+            let visible = if byte == 0x7F {
+                "^?".to_string()
+            } else {
+                format!("^{}", (byte + 64) as char)
+            };
+            writer.write_all(visible.as_bytes())?;
+            continue; // skip writing the actual non-printing character
+        }
+
         writer.write_all(&[byte])?;
 
         if byte == b'\n' {
@@ -184,6 +200,27 @@ mod tests {
         run(args)?;
 
         let expected_output = b"Column1^IColumn2^IColumn3";
+        assert_eq!(output, expected_output as &[u8]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_show_nonprinting() -> AnyResult {
+        let input_data = b"Hello\x01World\x7F!";
+        let mut output = Vec::new();
+        let args = RunArgs {
+            config: Config {
+                show_nonprinting: true,
+                ..Default::default()
+            },
+            writer: &mut output,
+            stdin: input_data.as_slice(),
+        };
+
+        run(args)?;
+
+        let expected_output = b"Hello^AWorld^?!"; // \x01 is ^A and \x7F is ^?
         assert_eq!(output, expected_output as &[u8]);
 
         Ok(())

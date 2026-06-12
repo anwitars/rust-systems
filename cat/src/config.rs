@@ -19,4 +19,8 @@ pub struct Config {
     /// Display tabs as `^I`.
     #[clap(long, short = 'T')]
     pub show_tabs: bool,
+
+    /// Display non-printing characters in a visible format.
+    #[clap(long, short = 'v')]
+    pub show_nonprinting: bool,
 }
