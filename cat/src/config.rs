@@ -1,0 +1,14 @@
+use std::path::PathBuf;
+
+use clap::Parser;
+
+#[derive(Debug, Parser)]
+#[cfg_attr(test, derive(Default))]
+pub struct Config {
+    /// File to read and print to stdout. If not provided, read from stdin.
+    pub file: Option<PathBuf>,
+
+    /// Print line numbers before each line of output.
+    #[clap(long = "number", short = 'n')]
+    pub line_numbers: bool,
+}
