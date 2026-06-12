@@ -15,4 +15,8 @@ pub struct Config {
     /// Display a `$` at the end of each line.
     #[clap(long, short = 'E')]
     pub show_ends: bool,
+
+    /// Display tabs as `^I`.
+    #[clap(long, short = 'T')]
+    pub show_tabs: bool,
 }

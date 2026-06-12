@@ -61,6 +61,11 @@ fn process_input<W: Write>(
             writer.write_all(b"$")?;
         }
 
+        if state.config.show_tabs && byte == b'\t' {
+            writer.write_all(b"^I")?;
+            continue; // skip writing the actual tab character
+        }
+
         writer.write_all(&[byte])?;
 
         if byte == b'\n' {
@@ -158,6 +163,27 @@ mod tests {
         run(args)?;
 
         let expected_output = b"Line 1$\nLine 2$\nLine 3";
+        assert_eq!(output, expected_output as &[u8]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_show_tabs() -> AnyResult {
+        let input_data = b"Column1\tColumn2\tColumn3";
+        let mut output = Vec::new();
+        let args = RunArgs {
+            config: Config {
+                show_tabs: true,
+                ..Default::default()
+            },
+            writer: &mut output,
+            stdin: input_data.as_slice(),
+        };
+
+        run(args)?;
+
+        let expected_output = b"Column1^IColumn2^IColumn3";
         assert_eq!(output, expected_output as &[u8]);
 
         Ok(())
