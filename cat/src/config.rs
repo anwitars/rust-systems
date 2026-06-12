@@ -23,4 +23,19 @@ pub struct Config {
     /// Display non-printing characters in a visible format.
     #[clap(long, short = 'v')]
     pub show_nonprinting: bool,
+
+    /// Show all non-printing characters, tabs, and line ends.
+    /// This is a shorthand for `-vET`.
+    #[clap(long, short = 'A')]
+    pub show_all: bool,
+}
+
+impl Config {
+    pub fn normalize(&mut self) {
+        if self.show_all {
+            self.show_nonprinting = true;
+            self.show_tabs = true;
+            self.show_ends = true;
+        }
+    }
 }

@@ -24,6 +24,9 @@ impl RunArgs<std::io::Stdin, std::io::StdoutLock<'_>> {
 }
 
 pub fn run<W: Write, R: Read>(mut args: RunArgs<R, W>) -> Result<(), Box<dyn std::error::Error>> {
+    // Normalize the configuration to ensure consistent behavior.
+    args.config.normalize();
+
     let mut state = State::new(args.config);
 
     if let Some(ref file) = state.config.file {
