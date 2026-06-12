@@ -11,4 +11,8 @@ pub struct Config {
     /// Print line numbers before each line of output.
     #[clap(long = "number", short = 'n')]
     pub line_numbers: bool,
+
+    /// Display a `$` at the end of each line.
+    #[clap(long, short = 'E')]
+    pub show_ends: bool,
 }

@@ -57,6 +57,10 @@ fn process_input<W: Write>(
             write!(writer, "{:>6}\t", state.line_number)?;
         }
 
+        if state.config.show_ends && byte == b'\n' {
+            writer.write_all(b"$")?;
+        }
+
         writer.write_all(&[byte])?;
 
         if byte == b'\n' {
@@ -133,6 +137,27 @@ mod tests {
         run(args)?;
 
         let expected_output = b"     1\tLine 1\n     2\tLine 2\n     3\tLine 3";
+        assert_eq!(output, expected_output as &[u8]);
+
+        Ok(())
+    }
+
+    #[test]
+    fn test_show_ends() -> AnyResult {
+        let input_data = b"Line 1\nLine 2\nLine 3";
+        let mut output = Vec::new();
+        let args = RunArgs {
+            config: Config {
+                show_ends: true,
+                ..Default::default()
+            },
+            writer: &mut output,
+            stdin: input_data.as_slice(),
+        };
+
+        run(args)?;
+
+        let expected_output = b"Line 1$\nLine 2$\nLine 3";
         assert_eq!(output, expected_output as &[u8]);
 
         Ok(())
